@@ -3,11 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>ARCHIVE_001</title>
 
 <style>
-
 * {
     box-sizing: border-box;
 }
@@ -43,6 +41,7 @@ body {
     text-align: center;
     margin-bottom: 40px;
     animation: flicker 4s infinite;
+    min-height: 46px;
 }
 
 .line {
@@ -62,18 +61,14 @@ button {
     color: #aaa;
     font-family: "Courier New", monospace;
     cursor: pointer;
-    transition: 0.2s;
+    font-size: 14px;
+    letter-spacing: 1px;
 }
 
 button:hover {
     color: white;
     border-color: #aaa;
     box-shadow: 0 0 15px rgba(255,255,255,0.08);
-}
-
-button:disabled {
-    opacity: 0.4;
-    cursor: default;
 }
 
 .archive-list {
@@ -86,25 +81,28 @@ button:disabled {
 .archive {
     display: flex;
     justify-content: space-between;
-    padding: 10px;
+    padding: 9px;
     color: #555;
-    transition: 0.2s;
-}
-
-.archive:hover {
-    color: #888;
+    cursor: pointer;
 }
 
 .protocol {
     margin-top: 30px;
     color: #777;
     font-size: 13px;
+    letter-spacing: 1px;
 }
+
+/* PUZZLE */
 
 .instructions {
     color: #888;
-    line-height: 1.7;
+    line-height: 1.8;
     margin-bottom: 25px;
+}
+
+.corrupted {
+    color: #666;
 }
 
 .fragments {
@@ -124,28 +122,46 @@ button:disabled {
 
 .fragment:hover {
     border-color: #555;
-    background: #0b0b0b;
 }
 
 .fragment.dragging {
     opacity: 0.35;
 }
 
+.fragment.used {
+    opacity: 0.25;
+    cursor: not-allowed;
+}
+
 .fragment-title {
     color: #666;
     margin-bottom: 12px;
     letter-spacing: 1px;
+    font-size: 13px;
 }
 
 .fragment-text {
     color: #aaa;
     line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.fragment-trace {
+    color: #4a4a4a;
+    font-size: 12px;
+    letter-spacing: 2px;
+    border-top: 1px dashed #222;
+    padding-top: 8px;
+}
+
+.fragment-trace span {
+    color: #888;
 }
 
 .drop-zone {
     margin-top: 25px;
     border: 1px dashed #333;
-    padding: 18px;
+    padding: 15px;
     min-height: 65px;
     color: #555;
     text-align: center;
@@ -179,62 +195,32 @@ button:disabled {
     min-height: 20px;
 }
 
-.success {
-    color: #888;
-}
-
-.corrupted {
+.reset-link {
     color: #555;
-}
-
-.small {
     font-size: 12px;
-    color: #555;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-left: 10px;
 }
+
+/* SECOND LAYER */
 
 .archive-record {
     border: 1px solid #292929;
     padding: 25px;
-    line-height: 1.8;
-    margin-top: 25px;
-    background: #070707;
-}
-
-.record-line {
-    margin: 10px 0;
-}
-
-.record-label {
-    color: #555;
-}
-
-.record-value {
-    color: #aaa;
-}
-
-.redacted {
-    color: #202020;
-    background: #202020;
-    padding: 0 5px;
-}
-
-.warning {
-    border-left: 2px solid #444;
-    padding-left: 15px;
-    color: #666;
+    line-height: 1.9;
     margin-top: 25px;
 }
 
-.hidden-letter {
-    color: #111;
-    background: #111;
-    cursor: default;
-    padding: 3px 6px;
-    transition: 0.4s;
+.archive-record .row {
+    display: flex;
+    justify-content: space-between;
+    max-width: 260px;
+    color: #888;
 }
 
-.hidden-letter:hover {
-    color: #aaa;
+.archive-record .row span:last-child {
+    color: #ccc;
 }
 
 .recovery-input {
@@ -247,957 +233,1039 @@ button:disabled {
     width: 220px;
     outline: none;
     text-transform: uppercase;
+    letter-spacing: 3px;
 }
 
-.recovery-input:focus {
-    border-color: #777;
+.small {
+    font-size: 12px;
+    color: #555;
 }
 
-.cursor {
-    display: inline-block;
-    width: 7px;
-    height: 14px;
-    background: #777;
-    animation: blink 1s infinite;
+.pattern-sequence {
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: #ccc;
+    line-height: 1.8;
+    text-align: center;
+}
+
+.pattern-blank {
+    color: #666;
+    border-bottom: 1px dashed #444;
+    padding: 0 6px;
+}
+
+.pattern-inputs {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.pattern-input {
+    width: 130px;
+    margin-top: 0;
+    text-align: center;
 }
 
 @keyframes flicker {
-
     0%, 19%, 21%, 63%, 64%, 100% {
         opacity: 1;
     }
-
     20%, 62% {
         opacity: 0.35;
     }
+}
 
+/* TYPEWRITER */
+
+.reveal-after {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+.reveal-after.shown {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.interactive-tw {
+    pointer-events: none;
+}
+
+.interactive-tw.enabled {
+    pointer-events: auto;
+}
+
+.tw {
+    visibility: hidden;
+}
+
+.tw.tw-visible {
+    visibility: visible;
+}
+
+.typing-cursor::after {
+    content: "\258C";
+    display: inline-block;
+    margin-left: 2px;
+    color: #999;
+    animation: blink 0.85s steps(1) infinite;
 }
 
 @keyframes blink {
-
-    50% {
-        opacity: 0;
-    }
-
+    50% { opacity: 0; }
 }
 
 @media (max-width: 650px) {
-
     .fragments {
         grid-template-columns: 1fr;
     }
-
     .title {
         font-size: 26px;
     }
-
 }
 
+/* ATMOSPHERE — random glitches + the HIM flash */
+
+.container.glitch-active {
+    animation: glitchShake 0.25s steps(2) both;
+}
+
+@keyframes glitchShake {
+    0%   { transform: translate(0,0); filter: none; }
+    20%  { transform: translate(-4px, 2px); filter: hue-rotate(30deg) saturate(4) brightness(1.3); }
+    40%  { transform: translate(4px, -3px) skewX(1deg); filter: invert(0.08); }
+    60%  { transform: translate(-3px, -1px); filter: hue-rotate(-30deg); }
+    80%  { transform: translate(3px, 1px); filter: none; }
+    100% { transform: translate(0,0); filter: none; }
+}
+
+.glitch-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 998;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 3px);
+    mix-blend-mode: overlay;
+    opacity: 0;
+}
+
+.glitch-overlay.show {
+    opacity: 1;
+}
+
+.him-flash {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    color: #7a0000;
+    font-family: "Courier New", monospace;
+    font-size: 62px;
+    font-weight: bold;
+    letter-spacing: 10px;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.him-flash.show {
+    opacity: 1;
+}
 </style>
 </head>
 
 <body>
 
+<div id="glitchOverlay" class="glitch-overlay"></div>
+<div id="himFlash" class="him-flash">IT'S HIM</div>
+
 <div class="container">
 
-
-<!-- ================= START ================= -->
-
-<div id="start" class="screen active">
-
-    <div class="title">
-        ARCHIVE_001
-    </div>
-
-    <div class="line">
-        SYSTEM STATUS:
-        <span class="value">CORRUPTED</span>
-    </div>
-
-    <div class="line">
-        DATABASE:
-        <span class="value">UNSTABLE</span>
-    </div>
-
-    <div class="line">
-        IDENTIFICATION:
-        <span class="value">UNKNOWN</span>
-    </div>
-
-    <div class="line">
-        CREATOR:
-        <span class="value">UNKNOWN</span>
-    </div>
-
-    <div class="protocol">
-        RECOVERY PROTOCOL AVAILABLE
-    </div>
-
-    <button onclick="connect()">
-        ACCESS ARCHIVE
-    </button>
-
+<!-- BOOT — captures the first user click so audio is allowed and nothing flashes before typing -->
+<div id="boot" class="screen active">
+    <div class="title" style="animation:none;">ARCHIVE_001</div>
+    <div class="protocol" style="text-align:center; margin-top:10px; cursor:pointer;" onclick="startBoot()">[ CLICK TO ESTABLISH CONNECTION ]</div>
 </div>
 
+<!-- START -->
+<div id="start" class="screen">
+    <div class="title tw">ARCHIVE_001</div>
+    <div class="line tw">SYSTEM STATUS: <span class="value">CORRUPTED</span></div>
+    <div class="line tw">DATABASE: <span class="value">UNSTABLE</span></div>
+    <div class="line tw">IDENTIFICATION: <span class="value">UNKNOWN</span></div>
+    <div class="line tw">CREATOR: <span class="value">UNKNOWN</span></div>
+    <div class="protocol tw">RECOVERY PROTOCOL AVAILABLE</div>
+    <button class="reveal-after" onclick="connect()">ACCESS ARCHIVE</button>
+</div>
 
-<!-- ================= ARCHIVES ================= -->
-
+<!-- ARCHIVES -->
 <div id="archives" class="screen">
-
-    <div class="title">
-        ARCHIVE SYSTEM
+    <div class="title tw">ARCHIVE SYSTEM</div>
+    <div class="line tw">CONNECTION: <span class="value">ESTABLISHED</span></div>
+    <div class="line tw">FILES DETECTED: <span class="value">5</span></div>
+    <div class="archive-list tw interactive-tw">
+        <div class="archive" id="row1" onclick="viewArchive(1)"><span>ARCHIVE_01</span><span id="status1">[ LOCKED ]</span></div>
+        <div class="archive" id="row2" onclick="viewArchive(2)"><span>ARCHIVE_02</span><span id="status2">[ LOCKED ]</span></div>
+        <div class="archive" id="row3" onclick="viewArchive(3)"><span>ARCHIVE_03</span><span id="status3">[ LOCKED ]</span></div>
+        <div class="archive" id="row4" onclick="viewArchive(4)"><span>ARCHIVE_04</span><span id="status4">[ LOCKED ]</span></div>
+        <div class="archive" id="row5" onclick="viewArchive(5)"><span>ARCHIVE_05</span><span id="status5">[ LOCKED ]</span></div>
     </div>
-
-    <div class="line">
-        CONNECTION:
-        <span class="value">ESTABLISHED</span>
-    </div>
-
-    <div class="line">
-        FILES DETECTED:
-        <span class="value">5</span>
-    </div>
-
-    <div class="archive-list">
-
-        <div class="archive">
-            <span>ARCHIVE_01</span>
-            <span id="status1">[ LOCKED ]</span>
-        </div>
-
-        <div class="archive">
-            <span>ARCHIVE_02</span>
-            <span>[ LOCKED ]</span>
-        </div>
-
-        <div class="archive">
-            <span>ARCHIVE_03</span>
-            <span>[ LOCKED ]</span>
-        </div>
-
-        <div class="archive">
-            <span>ARCHIVE_04</span>
-            <span>[ LOCKED ]</span>
-        </div>
-
-        <div class="archive">
-            <span>ARCHIVE_05</span>
-            <span>[ LOCKED ]</span>
-        </div>
-
-    </div>
-
-    <div class="protocol">
-        INITIAL RECOVERY REQUIRED.
-    </div>
-
-    <button onclick="beginPuzzle()">
-        BEGIN RECOVERY
-    </button>
-
+    <div class="protocol tw" id="recoveryStatus">INITIAL RECOVERY REQUIRED.</div>
+    <button class="reveal-after" id="recoveryBtn" onclick="beginRecovery()">BEGIN RECOVERY</button>
 </div>
 
-
-<!-- ================= PUZZLE ================= -->
-
+<!-- PUZZLE 1 -->
 <div id="puzzle" class="screen">
-
-    <div class="title">
-        RECOVERY_01
-    </div>
-
-    <div class="instructions">
-
+    <div class="title tw">RECOVERY_01</div>
+    <div class="instructions tw">
         SIX FRAGMENTS WERE RECOVERED.<br>
         THEIR ORIGINAL ORDER HAS BEEN LOST.<br><br>
-
+        Each fragment states one fact about its position.<br>
         Restore the original sequence.<br><br>
-
         <span class="corrupted">
-
         SYSTEM NOTE:<br>
-        The fragments contain more than text.<br>
-        Do not assume the obvious answer is the answer.
-
+        When the sequence is restored,<br>
+        DO NOT READ THE FRAGMENTS.<br>
+        READ WHAT THEY CONTAIN.
         </span>
-
     </div>
 
-
-    <div id="fragments" class="fragments">
-
-        <div class="fragment"
-             draggable="true"
-             data-id="A">
-
-            <div class="fragment-title">
-                FRAGMENT A
-            </div>
-
-            <div class="fragment-text">
-                A comes before B.
-            </div>
-
+    <div id="fragments" class="fragments reveal-after">
+        <div class="fragment" draggable="true" data-id="A">
+            <div class="fragment-title">FRAGMENT A</div>
+            <div class="fragment-text">A comes before B.</div>
+            <div class="fragment-trace">TRACE: <span>EMBER</span></div>
         </div>
-
-
-        <div class="fragment"
-             draggable="true"
-             data-id="B">
-
-            <div class="fragment-title">
-                FRAGMENT B
-            </div>
-
-            <div class="fragment-text">
-                B comes before D.
-            </div>
-
+        <div class="fragment" draggable="true" data-id="B">
+            <div class="fragment-title">FRAGMENT B</div>
+            <div class="fragment-text">B comes before D.</div>
+            <div class="fragment-trace">TRACE: <span>RIVER</span></div>
         </div>
-
-
-        <div class="fragment"
-             draggable="true"
-             data-id="C">
-
-            <div class="fragment-title">
-                FRAGMENT C
-            </div>
-
-            <div class="fragment-text">
-                C comes before A.
-            </div>
-
+        <div class="fragment" draggable="true" data-id="C">
+            <div class="fragment-title">FRAGMENT C</div>
+            <div class="fragment-text">C comes before A.</div>
+            <div class="fragment-trace">TRACE: <span>SILENT</span></div>
         </div>
-
-
-        <div class="fragment"
-             draggable="true"
-             data-id="D">
-
-            <div class="fragment-title">
-                FRAGMENT D
-            </div>
-
-            <div class="fragment-text">
-                D comes before F.
-            </div>
-
+        <div class="fragment" draggable="true" data-id="D">
+            <div class="fragment-title">FRAGMENT D</div>
+            <div class="fragment-text">D comes before F.</div>
+            <div class="fragment-trace">TRACE: <span>ECHO</span></div>
         </div>
-
-
-        <div class="fragment"
-             draggable="true"
-             data-id="E">
-
-            <div class="fragment-title">
-                FRAGMENT E
-            </div>
-
-            <div class="fragment-text">
-                There are exactly TWO fragments between E and F.
-            </div>
-
+        <div class="fragment" draggable="true" data-id="E">
+            <div class="fragment-title">FRAGMENT E</div>
+            <div class="fragment-text">There are exactly TWO fragments between E and F.</div>
+            <div class="fragment-trace">TRACE: <span>CINDER</span></div>
         </div>
-
-
-        <div class="fragment"
-             draggable="true"
-             data-id="F">
-
-            <div class="fragment-title">
-                FRAGMENT F
-            </div>
-
-            <div class="fragment-text">
-                <span class="corrupted">
-                    [ DATA CORRUPTED ]
-                </span>
-            </div>
-
+        <div class="fragment" draggable="true" data-id="F">
+            <div class="fragment-title">FRAGMENT F</div>
+            <div class="fragment-text"><span class="corrupted">[ DATA CORRUPTED ]</span></div>
+            <div class="fragment-trace">TRACE: <span>TRUTH</span></div>
         </div>
-
     </div>
 
-
-    <div class="drop-zone" id="dropZone">
-
+    <div class="drop-zone reveal-after" id="dropZone">
         DRAG THE FRAGMENTS HERE IN THE CORRECT ORDER
-
     </div>
 
+    <div class="sequence reveal-after" id="sequence"></div>
 
-    <div class="sequence" id="sequence"></div>
-
-
-    <button onclick="checkSequence()">
-        SUBMIT SEQUENCE
-    </button>
-
+    <button class="reveal-after" onclick="checkSequence()">SUBMIT SEQUENCE</button>
+    <span class="reset-link reveal-after" onclick="resetPuzzle()">reset</span>
 
     <div class="error" id="error"></div>
-
 </div>
 
-
-<!-- ================= SECOND LAYER ================= -->
-
+<!-- SECOND LAYER (puzzle 1 key entry) -->
 <div id="second" class="screen">
-
-    <div class="title">
-        SEQUENCE ACCEPTED
-    </div>
-
-
-    <div class="instructions">
-
-        The sequence has been restored.
-
-        <br><br>
-
-        Six traces were found inside the fragments.
-
-        <br><br>
-
-        They appear to have survived the corruption.
-
-        <br><br>
-
+    <div class="title tw">SEQUENCE ACCEPTED</div>
+    <div class="instructions tw">
+        The sequence has been restored.<br><br>
+        You were given an instruction.<br><br>
         <span class="corrupted">
-            READ THEM IN THE ORDER YOU RECOVERED THEM.
+        DO NOT READ THE FRAGMENTS.<br>
+        READ WHAT THEY CONTAIN.
         </span>
-
     </div>
 
+    <div class="archive-record tw" id="traceRecord"></div>
 
-    <div class="archive-record">
+    <div class="protocol tw">RECOVERY KEY REQUIRED.</div>
 
-        <div>
-            C —
-            <span class="hidden-letter">S</span>
-        </div>
-
-        <div>
-            A —
-            <span class="hidden-letter">E</span>
-        </div>
-
-        <div>
-            E —
-            <span class="hidden-letter">C</span>
-        </div>
-
-        <div>
-            B —
-            <span class="hidden-letter">R</span>
-        </div>
-
-        <div>
-            D —
-            <span class="hidden-letter">E</span>
-        </div>
-
-        <div>
-            F —
-            <span class="hidden-letter">T</span>
-        </div>
-
-    </div>
-
-
-    <div class="protocol">
-
-        TRACE RESULT:
-        <span class="value">
-            S E C R E T
-        </span>
-
-    </div>
-
-
-    <div class="protocol">
-        RECOVERY KEY REQUIRED.
-    </div>
-
-
-    <input
-        id="keyInput"
-        class="recovery-input"
-        placeholder="ENTER KEY"
-        autocomplete="off"
-    >
-
+    <input id="keyInput" class="recovery-input reveal-after" placeholder="ENTER KEY" autocomplete="off">
     <br>
-
-
-    <button onclick="checkKey()">
-        RECOVER
-    </button>
-
-
+    <button class="reveal-after" onclick="checkKey()">RECOVER</button>
     <div class="error" id="keyError"></div>
-
 </div>
 
-
-<!-- ================= ARCHIVE 01 ================= -->
-
+<!-- ARCHIVE 01 -->
 <div id="archive01" class="screen">
-
-    <div class="title">
-        ARCHIVE_01
-    </div>
-
-
-    <div class="line">
-        STATUS:
-        <span class="value">
-            RECOVERED
-        </span>
-    </div>
-
-
-    <div class="archive-record">
-
-        <div class="small">
-            RECOVERED BEHAVIORAL RECORD
-        </div>
-
+    <div class="title tw">ARCHIVE_01</div>
+    <div class="line tw">STATUS: <span class="value">RECOVERED</span></div>
+    <div class="archive-record tw">
+        <div class="small">RECOVERED BEHAVIORAL RECORD</div>
         <br>
-
-
-        <div class="record-line">
-
-            <span class="record-label">
-                SUBJECT:
-            </span>
-
-            <span class="record-value">
-                RYM
-            </span>
-
-        </div>
-
-
-        <div class="record-line">
-
-            <span class="record-label">
-                FIRST OBSERVED:
-            </span>
-
-            <span class="record-value">
-                01 / JAN
-            </span>
-
-        </div>
-
-
-        <div class="record-line">
-
-            <span class="record-label">
-                INITIAL CONTACT:
-            </span>
-
-            <span class="record-value">
-                GROUP_CHAT
-            </span>
-
-        </div>
-
-
-        <div class="record-line">
-
-            <span class="record-label">
-                THREAT LEVEL:
-            </span>
-
-            <span class="record-value">
-                QUESTIONABLE
-            </span>
-
-        </div>
-
-
-        <br>
-
-
-        <div class="record-line">
-
-            <span class="record-label">
-                KNOWN BEHAVIOR:
-            </span>
-
-            <br>
-
-            <span class="record-value">
-                FREQUENT RAGEBAIT
-            </span>
-
-        </div>
-
-
-        <div class="record-line">
-
-            <span class="record-label">
-                SECONDARY BEHAVIOR:
-            </span>
-
-            <br>
-
-            <span class="record-value">
-                UNAUTHORIZED MEOWING
-            </span>
-
-        </div>
-
-
-        <div class="record-line">
-
-            <span class="record-label">
-                OTHER OBSERVATIONS:
-            </span>
-
-            <br>
-
-            <span class="record-value">
-
-                DANCING —
-                <span class="value">
-                    SUSPICIOUSLY GOOD
-                </span>
-
-                <br>
-
-                ARGUMENTS —
-                <span class="value">
-                    FREQUENT
-                </span>
-
-                <br>
-
-                "INVESTOR" INCIDENT —
-                <span class="value">
-                    CLASSIFIED
-                </span>
-
-                <br>
-
-                THRAGG GRAND REGENT —
-                <span class="value">
-                    UNEXPLAINED
-                </span>
-
-            </span>
-
-        </div>
-
-
-        <br>
-
-
-        <div class="warning">
-
-            SYSTEM WARNING:<br><br>
-
-            Subject appears to have an unusual
-            ability to turn completely normal
-            conversations into arguments.
-
-            <br><br>
-
-            Probability of this being intentional:
-            <span class="value">97.4%</span>
-
-        </div>
-
-
-        <br>
-
-
-        <div class="record-line">
-
-            <span class="record-label">
-                ADDITIONAL DATA:
-            </span>
-
-            <br>
-
-            <span class="corrupted">
-                █████████████████████████
-            </span>
-
-        </div>
-
-
-        <br>
-
-
-        <div class="small">
-
-            NOTE FROM RECOVERY SYSTEM:
-
-            <br><br>
-
-            Someone spent a suspicious amount
-            of time listening to the subject
-            "yap" while playing RDR.
-
-            <br><br>
-
-            The system was unable to determine
-            what was being said.
-
-            <br><br>
-
-            Diagnosis:
-
-            <span class="value">
-                skill issue.
-            </span>
-
-        </div>
-
-    </div>
-
-
-    <div class="protocol">
-
-        ARCHIVE_01 RECOVERY COMPLETE.
-
+        The subject appears to deliberately provoke another individual.
         <br><br>
+        Observed behavior:
+        <br>
+        <strong>RAGEBAIT</strong>
+        <br><br>
+        Frequency: ████████
+        <br><br>
+        Intent: ENTERTAINMENT
+        <br><br>
+        <span class="small">RESIDUAL SIGNATURE: R</span>
+    </div>
+    <div class="protocol tw">ARCHIVE_01 RECOVERY COMPLETE.</div>
+    <button class="reveal-after" onclick="backToArchives()">RETURN TO ARCHIVE</button>
+</div>
 
-        But why does this file feel...
+<!-- PUZZLE 2 — PATTERN -->
+<div id="puzzle2" class="screen">
+    <div class="title tw">RECOVERY_02</div>
+    <div class="instructions tw">
+        A SEQUENCE OF SIGNAL READINGS WAS RECOVERED.<br>
+        TWO VALUES AT THE END ARE MISSING.<br><br>
         <span class="corrupted">
-            personal?
+        SYSTEM NOTE:<br>
+        THE SEQUENCE APPEARS RANDOM.<br>
+        IT IS NOT.
         </span>
-
     </div>
 
+    <div class="archive-record reveal-after">
+        <div class="pattern-sequence">
+            1, 100, 3, 91, 9, 82, 27, 73, <span class="pattern-blank">?</span>, <span class="pattern-blank">?</span>
+        </div>
+    </div>
 
-    <button onclick="backToArchives()">
-        RETURN TO ARCHIVE
-    </button>
+    <div class="pattern-inputs reveal-after">
+        <input id="patternInput1" class="recovery-input pattern-input" placeholder="9TH VALUE" autocomplete="off">
+        <input id="patternInput2" class="recovery-input pattern-input" placeholder="10TH VALUE" autocomplete="off">
+    </div>
 
+    <button class="reveal-after" onclick="checkPattern2()">SUBMIT VALUES</button>
+
+    <div class="error" id="error2"></div>
 </div>
 
-
+<!-- ARCHIVE 02 -->
+<div id="archive02" class="screen">
+    <div class="title tw">ARCHIVE_02</div>
+    <div class="line tw">STATUS: <span class="value">RECOVERED</span></div>
+    <div class="archive-record tw">
+        <div class="small">UNIDENTIFIED EVENT</div>
+        <br>
+        The subject repeatedly produces:
+        <br>
+        <strong>"meow."</strong>
+        <br><br>
+        Frequency: LOW
+        <br><br>
+        Importance: UNKNOWN
+        <br><br>
+        <span class="small">RESIDUAL SIGNATURE: Y</span>
+    </div>
+    <div class="protocol tw">ARCHIVE_02 RECOVERY COMPLETE.</div>
+    <button class="reveal-after" onclick="backToArchives()">RETURN TO ARCHIVE</button>
 </div>
 
+<!-- PUZZLE 3 — LATERAL THINKING -->
+<div id="puzzle3" class="screen">
+    <div class="title tw">RECOVERY_03</div>
+    <div class="instructions tw">
+        AN AUDIO FRAGMENT WAS RECOVERED.<br>
+        DURATION: 03:47:21 — INTACT. NOT ONE SECOND MISSING.<br><br>
+        TRANSCRIPTION FAILED COMPLETELY.<br><br>
+        <span class="corrupted">
+        SYSTEM NOTE:<br>
+        THE MICROPHONE DID NOT MALFUNCTION.<br>
+        THE SPEAKER NEVER STOPPED TALKING.<br>
+        THE LISTENER WAS NOT ASLEEP.<br><br>
+        Something else in the room held 100% of his attention.<br>
+        It made no sound of its own.<br>
+        It only stopped when he paused it.
+        </span>
+    </div>
+
+    <div class="archive-record tw">
+        QUESTION: WHAT WAS RUNNING THE ENTIRE TIME?
+    </div>
+
+    <input id="patternInput3" class="recovery-input reveal-after" placeholder="ANSWER" autocomplete="off">
+    <br>
+    <button class="reveal-after" onclick="checkPattern3()">SUBMIT ANSWER</button>
+
+    <div class="error" id="error3"></div>
+</div>
+
+<!-- ARCHIVE 03 -->
+<div id="archive03" class="screen">
+    <div class="title tw">ARCHIVE_03</div>
+    <div class="line tw">STATUS: <span class="value">RECOVERED</span></div>
+    <div class="archive-record tw">
+        <div class="small">AUDIO FRAGMENT RECOVERED</div>
+        <br>
+        DURATION: 03:47:21
+        <br><br>
+        TRANSCRIPTION:
+        <br>
+        <strong>[ UNINTELLIGIBLE ]</strong>
+        <br><br>
+        NOTE: The listener stopped understanding approximately 4 seconds after the beginning.
+        <br><br>
+        BACKGROUND ACTIVITY: RDR2
+        <br><br>
+        <span class="small">RESIDUAL SIGNATURE: M</span>
+    </div>
+    <div class="protocol tw">ARCHIVE_03 RECOVERY COMPLETE.</div>
+    <button class="reveal-after" onclick="backToArchives()">RETURN TO ARCHIVE</button>
+</div>
+
+<!-- PUZZLE 4 — CRYPTIC -->
+<div id="puzzle4" class="screen">
+    <div class="title tw">RECOVERY_04</div>
+    <div class="instructions tw">
+        A MESSAGE WAS RECOVERED. IT WAS NOT DELETED — IT WAS ENCODED.<br><br>
+        EVERY LETTER WAS SHIFTED FORWARD BY THE SAME FIXED NUMBER.<br><br>
+        <span class="corrupted">
+        SYSTEM NOTE:<br>
+        THE SHIFT IS NOT RANDOM.<br>
+        THE SHIFT EQUALS THE NUMBER OF LETTERS IN THE WORD "KEY."
+        </span>
+    </div>
+
+    <div class="archive-record reveal-after">
+        <div class="pattern-sequence">VWLOO XQUHVROYHG</div>
+    </div>
+
+    <input id="cipherInput4" class="recovery-input reveal-after" placeholder="DECODED MESSAGE" autocomplete="off">
+    <br>
+    <button class="reveal-after" onclick="checkCipher4()">SUBMIT MESSAGE</button>
+
+    <div class="error" id="error4"></div>
+</div>
+
+<!-- ARCHIVE 04 -->
+<div id="archive04" class="screen">
+    <div class="title tw">ARCHIVE_04</div>
+    <div class="line tw">STATUS: <span class="value">RECOVERED</span></div>
+    <div class="archive-record tw">
+        <div class="small">ARGUMENT LOG</div>
+        <br>
+        TOPIC:
+        <br>
+        <strong>[ REDACTED ]</strong>
+        <br><br>
+        RECURRING CONTEXT: TRIGGERED NEAR MIRRORS AND AFTER EVERY HAIRCUT
+        <br><br>
+        FREQUENT PHRASES DETECTED:<br>
+        "SHORT WAS BETTER" ×███ &nbsp;&nbsp; "NO, LONG SUITS ME MORE" ×███ &nbsp;&nbsp; "YOU DON'T EVEN NOTICE" ×███
+        <br><br>
+        SUBJECT'S POSITION: DISPUTED
+        <br>
+        OTHER PARTY'S POSITION: ALSO DISPUTED, FOR DIFFERENT REASONS
+        <br><br>
+        OCCURRENCES: ███████
+        <br><br>
+        RESOLUTION: NONE
+        <br><br>
+        PROBABILITY OF FUTURE RECURRENCE: 99.8%
+        <br><br>
+        <span class="small">RESIDUAL SIGNATURE: [ CORRUPTED — UNREADABLE ]</span>
+    </div>
+    <div class="protocol tw">ARCHIVE_04 RECOVERY COMPLETE.</div>
+    <button class="reveal-after" onclick="backToArchives()">RETURN TO ARCHIVE</button>
+</div>
+
+<!-- PUZZLE 5 — META PUZZLE -->
+<div id="puzzle5" class="screen">
+    <div class="title tw">RECOVERY_05</div>
+    <div class="instructions tw">
+        FOUR ARCHIVES HAVE BEEN RECOVERED.<br>
+        EACH ONE LEFT SOMETHING BEHIND — A RESIDUAL SIGNATURE.<br><br>
+        <span class="corrupted">
+        SYSTEM NOTE:<br>
+        NOT ALL FOUR SIGNATURES ARE REAL.<br>
+        ONE IS CORRUPTED. THE OTHER THREE ARE NOT.<br><br>
+        RE-OPEN ARCHIVE_01 THROUGH ARCHIVE_04.<br>
+        COMBINE THE THREE READABLE SIGNATURES,<br>
+        IN THE ORDER THE ARCHIVES WERE RECOVERED.
+        </span>
+    </div>
+
+    <div class="protocol tw">IDENTITY KEY REQUIRED.</div>
+    <input id="identityInput5" class="recovery-input reveal-after" placeholder="IDENTITY KEY" autocomplete="off">
+    <br>
+    <button class="reveal-after" onclick="checkIdentity5()">SUBMIT KEY</button>
+
+    <div class="error" id="error5"></div>
+</div>
+
+<!-- ARCHIVE 05 — IDENTITY REVEAL -->
+<div id="archive05" class="screen">
+    <div class="title tw">ARCHIVE_05</div>
+    <div class="line tw">STATUS: <span class="value">RECOVERED</span></div>
+    <div class="archive-record tw">
+        <div class="small">IDENTITY RECOVERY PROTOCOL</div>
+        <br>
+        CROSS-REFERENCING RESIDUAL SIGNATURES...
+        <br><br>
+        IDENTITY: <strong>RYM</strong>
+        <br><br>
+        CONFIDENCE: 100%
+        <br><br>
+        IDENTITY CONFIRMED.
+    </div>
+    <div class="protocol tw">ARCHIVE_05 RECOVERY COMPLETE. ALL ARCHIVES RECOVERED.</div>
+    <button class="reveal-after" onclick="backToArchives()">RETURN TO ARCHIVE</button>
+</div>
+
+<!-- CREATOR REVEAL -->
+<div id="creatorReveal" class="screen">
+    <div class="title tw">UNAUTHORIZED FILE DETECTED</div>
+    <div class="archive-record tw">
+        CREATOR.dat
+        <br><br>
+        ANALYZING METADATA...
+        <br><br>
+        CREATOR IDENTIFIED.
+        <br><br>
+        <strong>MOHAMED.</strong>
+    </div>
+    <div class="protocol tw">EVERYTHING IN THIS ARCHIVE WAS PLACED HERE DELIBERATELY.</div>
+    <button class="reveal-after" onclick="showScreen('finalMessage')">CONTINUE</button>
+</div>
+
+<!-- FINAL MESSAGE -->
+<div id="finalMessage" class="screen">
+    <div class="title tw">ARCHIVE_001</div>
+    <div class="archive-record tw" data-speed="32">
+        You spent all this time trying to find out who built this, and why.
+        <br><br>
+        It was never really a mystery. It was just everything I've noticed about you,
+        put somewhere you'd actually stop and read it.
+        <br><br>
+        The ragebait. The meow. You talking for four hours while I only heard Arthur Morgan's horse.
+        The never-ending debate about your hair that neither of us is ever going to win.
+        <br><br>
+        None of it was about proving anything. I just wanted you to see how much of you I actually pay attention to.
+        <br><br>
+        I love how you dance like no one's watching, even when I am.
+        I love how much you love your mom.
+        And I love that somewhere in this ridiculous, overbuilt little archive,
+        there's a version of you seen through my eyes — and I think it's a pretty good one.
+    </div>
+
+    <div class="line tw" style="margin-top:35px;">ARCHIVE_001 <span class="value">— COMPLETE</span></div>
+    <div class="line tw">ARCHIVE_002 <span class="value">— [ LOCKED ]</span></div>
+    <div class="instructions tw" style="margin-top:15px;">Maybe we'll make this one together.</div>
+</div>
+
+</div>
 
 <script>
-
-
-/* =====================================
-   DRAG & DROP
-===================================== */
-
 let dragged = null;
-
 let sequence = [];
 
+// TRACE letters keyed by fragment id — first letter of each TRACE word
+const traceData = {
+    A: "EMBER",
+    B: "RIVER",
+    C: "SILENT",
+    D: "ECHO",
+    E: "CINDER",
+    F: "TRUTH"
+};
 
-const fragments =
-    document.querySelectorAll(".fragment");
+const correctSequence = ["C", "A", "E", "B", "D", "F"];
+const recoveryKey = "SECRET";
 
-
-const dropZone =
-    document.getElementById("dropZone");
-
+const fragments = document.querySelectorAll("#fragments .fragment");
+const dropZone = document.getElementById("dropZone");
 
 fragments.forEach(fragment => {
-
-    fragment.addEventListener(
-        "dragstart",
-        () => {
-
-            dragged = fragment;
-
-            fragment.classList.add(
-                "dragging"
-            );
-
-        }
-    );
-
-
-    fragment.addEventListener(
-        "dragend",
-        () => {
-
-            fragment.classList.remove(
-                "dragging"
-            );
-
-        }
-    );
-
+    fragment.addEventListener("dragstart", () => {
+        if (fragment.classList.contains("used")) return;
+        dragged = fragment;
+        fragment.classList.add("dragging");
+    });
+    fragment.addEventListener("dragend", () => {
+        fragment.classList.remove("dragging");
+    });
 });
 
+dropZone.addEventListener("dragover", event => {
+    event.preventDefault();
+});
 
-dropZone.addEventListener(
-    "dragover",
-    event => {
-
-        event.preventDefault();
-
+dropZone.addEventListener("drop", event => {
+    event.preventDefault();
+    if (!dragged) return;
+    const id = dragged.dataset.id;
+    if (!sequence.includes(id)) {
+        sequence.push(id);
+        dragged.classList.add("used");
+        updateSequence();
     }
-);
-
-
-dropZone.addEventListener(
-    "drop",
-    event => {
-
-        event.preventDefault();
-
-        if (!dragged) return;
-
-
-        const id =
-            dragged.dataset.id;
-
-
-        if (!sequence.includes(id)) {
-
-            sequence.push(id);
-
-            updateSequence();
-
-        }
-
-    }
-);
-
-
-/* =====================================
-   UPDATE SEQUENCE
-===================================== */
+});
 
 function updateSequence() {
-
-    const container =
-        document.getElementById(
-            "sequence"
-        );
-
-
+    const container = document.getElementById("sequence");
     container.innerHTML = "";
-
-
     sequence.forEach(id => {
-
-        const slot =
-            document.createElement(
-                "div"
-            );
-
-
-        slot.className =
-            "slot filled";
-
-
+        const slot = document.createElement("div");
+        slot.className = "slot filled";
         slot.innerText = id;
-
-
         container.appendChild(slot);
-
     });
-
 }
 
+function resetPuzzle() {
+    sequence = [];
+    updateSequence();
+    fragments.forEach(f => f.classList.remove("used"));
+    document.getElementById("error").innerText = "";
+}
 
-/* =====================================
-   SCREEN SYSTEM
-===================================== */
+/* ============================
+   TYPEWRITER ENGINE + SOUND
+   ============================ */
+
+const DEFAULT_TYPE_SPEED = 22;
+
+let audioCtx = null;
+let isTyping = false;
+let skipRequested = false;
+
+function ensureAudio() {
+    try {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } else if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+        }
+    } catch (e) {
+        audioCtx = null;
+    }
+}
+
+function playTypeSound() {
+    if (!audioCtx || audioCtx.state !== "running") return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "square";
+    osc.frequency.value = 620 + Math.random() * 260;
+    gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.035);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.035);
+}
+
+function playGlitchSound() {
+    if (!audioCtx || audioCtx.state !== "running") return;
+    const duration = 0.14;
+    const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.35;
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    noise.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start();
+}
+
+document.addEventListener("click", () => {
+    if (isTyping) {
+        skipRequested = true;
+    }
+});
+
+// Types the text nodes inside `el` one character at a time,
+// preserving any nested tags (span, strong, br...) already in the markup.
+function typeElement(el) {
+    return new Promise(resolve => {
+        el.classList.add("tw-visible");
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) nodes.push(n);
+        const texts = nodes.map(node => node.textContent);
+        nodes.forEach(node => (node.textContent = ""));
+
+        if (nodes.length === 0) {
+            resolve();
+            return;
+        }
+
+        const speed = parseInt(el.dataset.speed, 10) || DEFAULT_TYPE_SPEED;
+        el.classList.add("typing-cursor");
+
+        let ni = 0;
+        let ci = 0;
+
+        function step() {
+            if (skipRequested) {
+                nodes.forEach((node, idx) => (node.textContent = texts[idx]));
+                el.classList.remove("typing-cursor");
+                resolve();
+                return;
+            }
+            if (ni >= nodes.length) {
+                el.classList.remove("typing-cursor");
+                resolve();
+                return;
+            }
+            const text = texts[ni];
+            if (ci < text.length) {
+                const realChar = text[ci];
+                if (realChar.trim() !== "" && Math.random() < 0.035) {
+                    const glitchChars = "!@#$%^&*<>?/\\|~#%&";
+                    const fake = glitchChars[Math.floor(Math.random() * glitchChars.length)];
+                    nodes[ni].textContent += fake;
+                    playGlitchSound();
+                    setTimeout(() => {
+                        nodes[ni].textContent = nodes[ni].textContent.slice(0, -1) + realChar;
+                        playTypeSound();
+                        ci++;
+                        setTimeout(step, speed);
+                    }, speed * 1.6);
+                    return;
+                }
+                nodes[ni].textContent += realChar;
+                if (realChar.trim() !== "") playTypeSound();
+                ci++;
+                setTimeout(step, speed);
+            } else {
+                ni++;
+                ci = 0;
+                step();
+            }
+        }
+        step();
+    });
+}
+
+function typeScreen(screenEl) {
+    return new Promise(resolveAll => {
+        setTimeout(async () => {
+            isTyping = true;
+            skipRequested = false;
+            const twEls = screenEl.querySelectorAll(".tw");
+            for (const el of twEls) {
+                await typeElement(el);
+                if (el.classList.contains("interactive-tw")) {
+                    el.classList.add("enabled");
+                }
+            }
+            isTyping = false;
+            skipRequested = false;
+            screenEl.querySelectorAll(".reveal-after").forEach(el => el.classList.add("shown"));
+            resolveAll();
+        }, 0);
+    });
+}
+
+function resetReveal(screenEl) {
+    screenEl.querySelectorAll(".reveal-after").forEach(el => el.classList.remove("shown"));
+    screenEl.querySelectorAll(".interactive-tw").forEach(el => el.classList.remove("enabled"));
+    screenEl.querySelectorAll(".tw").forEach(el => el.classList.remove("tw-visible"));
+}
 
 function showScreen(id) {
-
-    document
-        .querySelectorAll(".screen")
-        .forEach(screen => {
-
-            screen.classList.remove(
-                "active"
-            );
-
-        });
-
-
-    document
-        .getElementById(id)
-        .classList.add("active");
-
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
     });
-
+    const target = document.getElementById(id);
+    ensureAudio();
+    resetReveal(target);
+    target.classList.add("active");
+    typeScreen(target);
 }
-
-
-/* =====================================
-   START
-===================================== */
 
 function connect() {
-
+    ensureAudio();
     showScreen("archives");
-
+    updateRecoveryButton();
 }
 
+// progress: 0 = nothing unlocked, 1 = archive01 unlocked, 2 = archive02 unlocked, 3 = archive03 unlocked...
+let progress = 0;
 
-/* =====================================
-   BEGIN PUZZLE
-===================================== */
-
-function beginPuzzle() {
-
-    sequence = [];
-
-    updateSequence();
-
-    document.getElementById(
-        "error"
-    ).innerText = "";
-
-    showScreen("puzzle");
-
+function updateRecoveryButton() {
+    const btn = document.getElementById("recoveryBtn");
+    const status = document.getElementById("recoveryStatus");
+    if (progress === 0) {
+        btn.innerText = "BEGIN RECOVERY";
+        status.innerText = "INITIAL RECOVERY REQUIRED.";
+    } else if (progress === 1) {
+        btn.innerText = "CONTINUE RECOVERY";
+        status.innerText = "ARCHIVE_01 RECOVERED. 4 REMAINING.";
+    } else if (progress === 2) {
+        btn.innerText = "CONTINUE RECOVERY";
+        status.innerText = "ARCHIVE_02 RECOVERED. 3 REMAINING.";
+    } else if (progress === 3) {
+        btn.innerText = "CONTINUE RECOVERY";
+        status.innerText = "ARCHIVE_03 RECOVERED. 2 REMAINING.";
+    } else if (progress === 4) {
+        btn.innerText = "CONTINUE RECOVERY";
+        status.innerText = "ARCHIVE_04 RECOVERED. 1 REMAINING.";
+    } else if (progress === 5) {
+        btn.innerText = "RUN FINAL RECOVERY";
+        status.innerText = "ALL ARCHIVES RECOVERED.";
+    } else {
+        btn.innerText = "CONTINUE RECOVERY";
+        status.innerText = "RECOVERY IN PROGRESS.";
+    }
+    // if we're already looking at the archives screen, retype the status live
+    const archivesScreen = document.getElementById("archives");
+    if (archivesScreen.classList.contains("active")) {
+        typeElement(status);
+    }
 }
 
+// This is the key fix: each call always routes to the NEXT unsolved puzzle
+// based on progress, so solving one puzzle -> its archive -> back to list ->
+// pressing the button again takes you straight to the next puzzle.
+function beginRecovery() {
+    if (progress === 0) {
+        showScreen("puzzle");
+    } else if (progress === 1) {
+        showScreen("puzzle2");
+    } else if (progress === 2) {
+        showScreen("puzzle3");
+    } else if (progress === 3) {
+        showScreen("puzzle4");
+    } else if (progress === 4) {
+        showScreen("puzzle5");
+    } else if (progress === 5) {
+        showScreen("creatorReveal");
+    } else {
+        showScreen("archives");
+    }
+}
 
-/* =====================================
-   CHECK PUZZLE
-===================================== */
+// Lets her click any already-unlocked archive in the list to revisit it
+// (needed for Puzzle 05, which requires re-reading Archives 01-04)
+function viewArchive(n) {
+    if (n <= progress) {
+        showScreen("archive0" + n);
+    }
+}
 
 function checkSequence() {
+    const error = document.getElementById("error");
 
-    const correct =
-        ["C","A","E","B","D","F"];
-
-
-    const error =
-        document.getElementById(
-            "error"
-        );
-
-
-    if (
-        sequence.join("") ===
-        correct.join("")
-    ) {
-
-        error.className =
-            "error success";
-
-
-        error.innerText =
-            "SEQUENCE ACCEPTED.";
-
-
-        setTimeout(
-            () => {
-
-                showScreen(
-                    "second"
-                );
-
-            },
-            700
-        );
-
-
-    } else {
-
-        error.className =
-            "error";
-
-
-        error.innerText =
-            "SEQUENCE REJECTED. THE ARCHIVE REMAINS LOCKED.";
-
+    if (sequence.length < correctSequence.length) {
+        error.innerText = "INCOMPLETE SEQUENCE.";
+        return;
     }
 
+    if (sequence.join("") === correctSequence.join("")) {
+        error.innerText = "";
+        buildTraceRecord();
+        showScreen("second");
+    } else {
+        error.innerText = "SEQUENCE REJECTED. THE ARCHIVE REMAINS LOCKED.";
+    }
 }
 
-
-/* =====================================
-   CHECK SECRET
-===================================== */
+function buildTraceRecord() {
+    const container = document.getElementById("traceRecord");
+    container.innerHTML = "";
+    sequence.forEach(id => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = `<span>${id} —</span><span>${traceData[id]}</span>`;
+        container.appendChild(row);
+    });
+}
 
 function checkKey() {
+    const input = document.getElementById("keyInput").value.trim().toUpperCase();
+    const error = document.getElementById("keyError");
 
-    const input =
-        document
-            .getElementById(
-                "keyInput"
-            )
-            .value
-            .trim()
-            .toUpperCase();
-
-
-    const error =
-        document.getElementById(
-            "keyError"
-        );
-
-
-    if (input === "SECRET") {
-
-        error.className =
-            "error success";
-
-
-        error.innerText =
-            "KEY ACCEPTED. ARCHIVE_01 RECOVERED.";
-
-
-        document.getElementById(
-            "status1"
-        ).innerText =
-            "[ UNLOCKED ]";
-
-
-        setTimeout(
-            () => {
-
-                showScreen(
-                    "archive01"
-                );
-
-            },
-            900
-        );
-
-
+    if (input === recoveryKey) {
+        error.innerText = "";
+        document.getElementById("status1").innerText = "[ UNLOCKED ]";
+        progress = 1;
+        showScreen("archive01");
     } else {
-
-        error.className =
-            "error";
-
-
-        error.innerText =
-            "INVALID RECOVERY KEY.";
-
+        error.innerText = "INVALID RECOVERY KEY.";
     }
-
 }
-
-
-/* =====================================
-   RETURN
-===================================== */
 
 function backToArchives() {
-
-    showScreen(
-        "archives"
-    );
-
+    showScreen("archives");
+    updateRecoveryButton();
 }
 
+/* ============================
+   PUZZLE 2 — PATTERN
+   ============================ */
 
+const patternAnswer1 = 81;
+const patternAnswer2 = 64;
+
+function checkPattern2() {
+    const v1 = document.getElementById("patternInput1").value.trim();
+    const v2 = document.getElementById("patternInput2").value.trim();
+    const error = document.getElementById("error2");
+
+    if (v1 === "" || v2 === "") {
+        error.innerText = "BOTH VALUES REQUIRED.";
+        return;
+    }
+
+    if (parseInt(v1, 10) === patternAnswer1 && parseInt(v2, 10) === patternAnswer2) {
+        error.innerText = "";
+        document.getElementById("status2").innerText = "[ UNLOCKED ]";
+        progress = 2;
+        showScreen("archive02");
+    } else {
+        error.innerText = "VALUES REJECTED. THE PATTERN REMAINS UNSOLVED.";
+    }
+}
+
+/* ============================
+   PUZZLE 3 — LATERAL THINKING
+   ============================ */
+
+const patternAnswers3 = ["SCREEN", "GAME", "TV"];
+
+function checkPattern3() {
+    const v = document.getElementById("patternInput3").value.trim().toUpperCase();
+    const error = document.getElementById("error3");
+
+    if (v === "") {
+        error.innerText = "ANSWER REQUIRED.";
+        return;
+    }
+
+    if (patternAnswers3.includes(v)) {
+        error.innerText = "";
+        document.getElementById("status3").innerText = "[ UNLOCKED ]";
+        progress = 3;
+        showScreen("archive03");
+    } else {
+        error.innerText = "ANSWER REJECTED. THE ARCHIVE REMAINS LOCKED.";
+    }
+}
+
+/* ============================
+   PUZZLE 4 — CRYPTIC (Caesar shift)
+   ============================ */
+
+const cipherAnswer4 = "STILLUNRESOLVED";
+
+function checkCipher4() {
+    const raw = document.getElementById("cipherInput4").value.trim().toUpperCase();
+    const normalized = raw.replace(/[^A-Z]/g, "");
+    const error = document.getElementById("error4");
+
+    if (raw === "") {
+        error.innerText = "MESSAGE REQUIRED.";
+        return;
+    }
+
+    if (normalized === cipherAnswer4) {
+        error.innerText = "";
+        document.getElementById("status4").innerText = "[ UNLOCKED ]";
+        progress = 4;
+        showScreen("archive04");
+    } else {
+        error.innerText = "DECODING REJECTED. THE MESSAGE REMAINS ENCRYPTED.";
+    }
+}
+
+/* ============================
+   PUZZLE 5 — META PUZZLE
+   (combine the residual signatures from Archives 01-04, in order)
+   ============================ */
+
+const identityAnswer5 = "RYM";
+
+function checkIdentity5() {
+    const input = document.getElementById("identityInput5").value.trim().toUpperCase();
+    const error = document.getElementById("error5");
+
+    if (input === "") {
+        error.innerText = "IDENTITY KEY REQUIRED.";
+        return;
+    }
+
+    if (input === identityAnswer5) {
+        error.innerText = "";
+        document.getElementById("status5").innerText = "[ UNLOCKED ]";
+        progress = 5;
+        showScreen("archive05");
+    } else {
+        error.innerText = "IDENTITY UNCONFIRMED. RE-CHECK THE ARCHIVES.";
+    }
+}
+
+// The boot screen exists only to capture the user's first click,
+// which is required by browsers before any sound can play.
+function startBoot() {
+    ensureAudio();
+    showScreen("start");
+    scheduleAtmosphere();
+}
+
+/* ============================
+   RANDOM ATMOSPHERE — glitches + the HIM flash
+   ============================ */
+
+let himFlashesUsed = 0;
+const MAX_HIM_FLASHES = 2;
+let atmosphereStarted = false;
+
+function triggerGlitch() {
+    const c = document.querySelector(".container");
+    c.classList.add("glitch-active");
+    playGlitchSound();
+    setTimeout(() => c.classList.remove("glitch-active"), 260);
+
+    const overlay = document.getElementById("glitchOverlay");
+    overlay.classList.add("show");
+    setTimeout(() => overlay.classList.remove("show"), 160);
+}
+
+function triggerHimFlash() {
+    if (himFlashesUsed >= MAX_HIM_FLASHES) return;
+    himFlashesUsed++;
+    const flash = document.getElementById("himFlash");
+    playGlitchSound();
+    flash.classList.add("show");
+    setTimeout(() => flash.classList.remove("show"), 90 + Math.random() * 70);
+}
+
+function scheduleAtmosphere() {
+    if (atmosphereStarted) return;
+    atmosphereStarted = true;
+    setInterval(() => {
+        if (document.getElementById("boot").classList.contains("active")) return;
+        if (document.getElementById("finalMessage").classList.contains("active")) return;
+        const roll = Math.random();
+        if (roll < 0.10) {
+            triggerGlitch();
+        } else if (roll > 0.985) {
+            triggerHimFlash();
+        }
+    }, 8000 + Math.random() * 7000);
+}
 </script>
 
 </body>
