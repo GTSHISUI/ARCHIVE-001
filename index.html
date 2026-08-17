@@ -3,91 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>ARCHIVE_001</title>
 
 <style>
-    * {
-        box-sizing: border-box;
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #050505;
+    color: #d0d0d0;
+    font-family: "Courier New", monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.container {
+    width: 90%;
+    max-width: 700px;
+}
+
+.screen {
+    display: none;
+}
+
+.active {
+    display: block;
+}
+
+.title {
+    font-size: 38px;
+    letter-spacing: 8px;
+    margin-bottom: 45px;
+    text-align: center;
+    animation: flicker 4s infinite;
+}
+
+.line {
+    margin: 13px 0;
+    font-size: 14px;
+    color: #888;
+}
+
+.value {
+    color: #cfcfcf;
+}
+
+.archive-list {
+    margin-top: 35px;
+    border-top: 1px solid #222;
+    border-bottom: 1px solid #222;
+    padding: 20px 0;
+}
+
+.archive {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 4px;
+    color: #555;
+}
+
+.locked {
+    color: #444;
+}
+
+.protocol {
+    margin-top: 35px;
+    color: #777;
+    font-size: 12px;
+}
+
+button {
+    margin-top: 25px;
+    padding: 13px 28px;
+    background: transparent;
+    border: 1px solid #444;
+    color: #aaa;
+    font-family: "Courier New", monospace;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    border-color: #aaa;
+    color: white;
+    box-shadow: 0 0 15px rgba(255,255,255,0.08);
+}
+
+.warning {
+    color: #777;
+    margin-top: 25px;
+    font-size: 12px;
+}
+
+@keyframes flicker {
+
+    0%, 19%, 21%, 63%, 64%, 100% {
+        opacity: 1;
     }
 
-    body {
-        margin: 0;
-        min-height: 100vh;
-        background: #050505;
-        color: #d8d8d8;
-        font-family: "Courier New", monospace;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
+    20%, 62% {
+        opacity: 0.35;
     }
 
-    .container {
-        width: 90%;
-        max-width: 700px;
-        text-align: center;
-    }
+}
 
-    .glitch {
-        font-size: 42px;
-        letter-spacing: 8px;
-        margin-bottom: 45px;
-        animation: flicker 4s infinite;
-    }
-
-    .line {
-        color: #777;
-        margin: 12px 0;
-        font-size: 14px;
-    }
-
-    .redacted {
-        color: #111;
-        background: #777;
-        padding: 0 8px;
-    }
-
-    .status {
-        margin-top: 35px;
-        color: #8b8b8b;
-        font-size: 12px;
-    }
-
-    button {
-        margin-top: 40px;
-        padding: 14px 35px;
-        background: transparent;
-        border: 1px solid #555;
-        color: #aaa;
-        font-family: "Courier New", monospace;
-        cursor: pointer;
-        transition: 0.3s;
-    }
-
-    button:hover {
-        border-color: #aaa;
-        color: white;
-        box-shadow: 0 0 15px rgba(255,255,255,0.08);
-    }
-
-    .hidden {
-        display: none;
-    }
-
-    #message {
-        margin-top: 30px;
-        line-height: 1.8;
-        color: #999;
-    }
-
-    @keyframes flicker {
-        0%, 19%, 21%, 63%, 64%, 100% {
-            opacity: 1;
-        }
-        20%, 62% {
-            opacity: 0.35;
-        }
-    }
 </style>
 </head>
 
@@ -95,45 +121,169 @@
 
 <div class="container">
 
-    <div class="glitch">ARCHIVE_001</div>
+    <!-- INITIAL SCREEN -->
 
-    <div class="line">
-        SYSTEM STATUS:
-        <span class="redacted">████████</span>
+    <div id="start" class="screen active">
+
+        <div class="title">
+            ARCHIVE_001
+        </div>
+
+        <div class="line">
+            SYSTEM STATUS:
+            <span class="value">CORRUPTED</span>
+        </div>
+
+        <div class="line">
+            DATABASE:
+            <span class="value">UNSTABLE</span>
+        </div>
+
+        <div class="line">
+            IDENTIFICATION:
+            <span class="value">UNKNOWN</span>
+        </div>
+
+        <div class="line">
+            CREATOR:
+            <span class="value">UNKNOWN</span>
+        </div>
+
+        <div class="protocol">
+            RECOVERY PROTOCOL AVAILABLE
+        </div>
+
+        <button onclick="connect()">
+            ACCESS ARCHIVE
+        </button>
+
     </div>
 
-    <div class="line">
-        DATABASE: CORRUPTED
+
+    <!-- ARCHIVE SCREEN -->
+
+    <div id="archives" class="screen">
+
+        <div class="title">
+            ARCHIVE SYSTEM
+        </div>
+
+        <div class="line">
+            CONNECTION:
+            <span class="value">ESTABLISHED</span>
+        </div>
+
+        <div class="line">
+            FILES DETECTED:
+            <span class="value">5</span>
+        </div>
+
+        <div class="archive-list">
+
+            <div class="archive">
+                <span>ARCHIVE_01</span>
+                <span class="locked">[ LOCKED ]</span>
+            </div>
+
+            <div class="archive">
+                <span>ARCHIVE_02</span>
+                <span class="locked">[ LOCKED ]</span>
+            </div>
+
+            <div class="archive">
+                <span>ARCHIVE_03</span>
+                <span class="locked">[ LOCKED ]</span>
+            </div>
+
+            <div class="archive">
+                <span>ARCHIVE_04</span>
+                <span class="locked">[ LOCKED ]</span>
+            </div>
+
+            <div class="archive">
+                <span>ARCHIVE_05</span>
+                <span class="locked">[ LOCKED ]</span>
+            </div>
+
+        </div>
+
+        <div class="protocol">
+            INITIAL RECOVERY REQUIRED.
+        </div>
+
+        <button onclick="beginPuzzle()">
+            BEGIN RECOVERY
+        </button>
+
+        <div class="warning">
+            WARNING: RECOVERY MAY ALTER EXISTING DATA.
+        </div>
+
     </div>
 
-    <div class="line">
-        IDENTIFICATION: <span class="redacted">UNKNOWN</span>
-    </div>
 
-    <div class="line">
-        CREATOR: <span class="redacted">UNKNOWN</span>
-    </div>
+    <!-- PUZZLE SCREEN -->
 
-    <div class="status">
-        RECOVERY PROTOCOL AVAILABLE
-    </div>
+    <div id="puzzle" class="screen">
 
-    <button onclick="startArchive()">ACCESS ARCHIVE</button>
+        <div class="title">
+            RECOVERY_01
+        </div>
 
-    <div id="message" class="hidden">
-        CONNECTION ESTABLISHED.<br>
-        <br>
-        Something went wrong.<br>
-        <br>
-        <span style="color:#666;">There are 5 corrupted archives.</span>
+        <div class="line">
+            ARCHIVE_01:
+            <span class="value">LOCKED</span>
+        </div>
+
+        <div class="line">
+            A recovery key is required.
+        </div>
+
+        <div class="protocol">
+            PUZZLE DATA WILL BE LOADED HERE.
+        </div>
+
+        <button onclick="backToArchives()">
+            RETURN
+        </button>
+
     </div>
 
 </div>
 
+
 <script>
-function startArchive() {
-    document.getElementById("message").classList.remove("hidden");
+
+function showScreen(id) {
+
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
 }
+
+
+function connect() {
+
+    showScreen("archives");
+
+}
+
+
+function beginPuzzle() {
+
+    showScreen("puzzle");
+
+}
+
+
+function backToArchives() {
+
+    showScreen("archives");
+
+}
+
 </script>
 
 </body>
