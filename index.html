@@ -1,4 +1,4 @@
-=<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -330,6 +330,7 @@ button:hover {
 
 .container.glitch-active {
     animation: glitchShake 0.25s steps(2) both;
+    text-shadow: 2px 0 rgba(255,0,60,0.45), -2px 0 rgba(0,220,255,0.35);
 }
 
 @keyframes glitchShake {
@@ -375,6 +376,24 @@ button:hover {
 .him-flash.show {
     opacity: 1;
 }
+
+.whisper {
+    position: fixed;
+    bottom: 18px;
+    right: 22px;
+    font-family: "Courier New", monospace;
+    font-size: 13px;
+    color: #3d3d3d;
+    letter-spacing: 2px;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+    pointer-events: none;
+    z-index: 997;
+}
+
+.whisper.show {
+    opacity: 1;
+}
 </style>
 </head>
 
@@ -382,6 +401,7 @@ button:hover {
 
 <div id="glitchOverlay" class="glitch-overlay"></div>
 <div id="himFlash" class="him-flash">IT'S HIM</div>
+<div id="whisper" class="whisper"></div>
 
 <div class="container">
 
@@ -1232,10 +1252,39 @@ let himFlashesUsed = 0;
 const MAX_HIM_FLASHES = 2;
 let atmosphereStarted = false;
 
+const creepyWords = ["WATCHING", "RUN", "BEHIND YOU", "NOT ALONE", "STILL HERE", "DON'T TRUST HIM", "IT SEES YOU"];
+
+function glitchRandomLine() {
+    const activeScreen = document.querySelector(".screen.active");
+    if (!activeScreen) return;
+    const candidates = Array.from(activeScreen.querySelectorAll(".line, .protocol")).filter(
+        el => el.textContent.trim() !== ""
+    );
+    if (candidates.length === 0) return;
+    const el = candidates[Math.floor(Math.random() * candidates.length)];
+    const originalHTML = el.innerHTML;
+    el.textContent = creepyWords[Math.floor(Math.random() * creepyWords.length)];
+    setTimeout(() => {
+        el.innerHTML = originalHTML;
+    }, 220);
+}
+
+const creepyTitles = ["IT SEES YOU", "DON'T CLOSE THIS", "STILL WATCHING", "HE KNOWS"];
+
+function glitchTabTitle() {
+    const original = document.title;
+    document.title = creepyTitles[Math.floor(Math.random() * creepyTitles.length)];
+    setTimeout(() => {
+        document.title = original;
+    }, 700 + Math.random() * 400);
+}
+
 function triggerGlitch() {
     const c = document.querySelector(".container");
     c.classList.add("glitch-active");
     playGlitchSound();
+    if (Math.random() < 0.5) glitchRandomLine();
+    if (Math.random() < 0.2) glitchTabTitle();
     setTimeout(() => c.classList.remove("glitch-active"), 260);
 
     const overlay = document.getElementById("glitchOverlay");
@@ -1265,7 +1314,45 @@ function scheduleAtmosphere() {
             triggerHimFlash();
         }
     }, 8000 + Math.random() * 7000);
+    resetIdleTimer();
 }
+
+/* ============================
+   IDLE WHISPER — appears in the corner if she stops interacting
+   ============================ */
+
+const whisperMessages = [
+    "...still there?",
+    "...take your time.",
+    "...it's almost done.",
+    "...you found this for a reason."
+];
+
+let idleTimer = null;
+const IDLE_DELAY = 45000;
+
+function resetIdleTimer() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(triggerIdleWhisper, IDLE_DELAY);
+}
+
+function triggerIdleWhisper() {
+    const boot = document.getElementById("boot");
+    const finalMsg = document.getElementById("finalMessage");
+    if (boot.classList.contains("active") || finalMsg.classList.contains("active")) {
+        resetIdleTimer();
+        return;
+    }
+    const el = document.getElementById("whisper");
+    el.textContent = whisperMessages[Math.floor(Math.random() * whisperMessages.length)];
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 4000);
+    resetIdleTimer();
+}
+
+["mousemove", "keydown", "click", "touchstart"].forEach(evt => {
+    document.addEventListener(evt, resetIdleTimer);
+});
 </script>
 
 </body>
