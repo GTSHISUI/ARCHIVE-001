@@ -3,11 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>ARCHIVE_001</title>
 
 <style>
-
 * {
     box-sizing: border-box;
 }
@@ -21,12 +19,11 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    overflow: hidden;
 }
 
 .container {
-    width: 90%;
-    max-width: 700px;
+    width: 92%;
+    max-width: 850px;
 }
 
 .screen {
@@ -39,44 +36,19 @@ body {
 
 .title {
     font-size: 38px;
-    letter-spacing: 8px;
-    margin-bottom: 45px;
+    letter-spacing: 7px;
     text-align: center;
+    margin-bottom: 40px;
     animation: flicker 4s infinite;
 }
 
 .line {
-    margin: 13px 0;
-    font-size: 14px;
-    color: #888;
+    margin: 12px 0;
+    color: #777;
 }
 
 .value {
-    color: #cfcfcf;
-}
-
-.archive-list {
-    margin-top: 35px;
-    border-top: 1px solid #222;
-    border-bottom: 1px solid #222;
-    padding: 20px 0;
-}
-
-.archive {
-    display: flex;
-    justify-content: space-between;
-    padding: 9px 4px;
-    color: #555;
-}
-
-.locked {
-    color: #444;
-}
-
-.protocol {
-    margin-top: 35px;
-    color: #777;
-    font-size: 12px;
+    color: #ccc;
 }
 
 button {
@@ -87,23 +59,153 @@ button {
     color: #aaa;
     font-family: "Courier New", monospace;
     cursor: pointer;
-    transition: 0.3s;
 }
 
 button:hover {
-    border-color: #aaa;
     color: white;
+    border-color: #aaa;
     box-shadow: 0 0 15px rgba(255,255,255,0.08);
 }
 
-.warning {
+.archive-list {
+    margin-top: 30px;
+    border-top: 1px solid #222;
+    border-bottom: 1px solid #222;
+    padding: 18px 0;
+}
+
+.archive {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px;
+    color: #555;
+}
+
+.protocol {
+    margin-top: 30px;
     color: #777;
+    font-size: 13px;
+}
+
+/* PUZZLE */
+
+.instructions {
+    color: #888;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.fragments {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.fragment {
+    border: 1px solid #292929;
+    padding: 18px;
+    background: #080808;
+    cursor: grab;
+    user-select: none;
+    transition: 0.2s;
+}
+
+.fragment:hover {
+    border-color: #555;
+}
+
+.fragment.dragging {
+    opacity: 0.35;
+}
+
+.fragment-title {
+    color: #666;
+    margin-bottom: 12px;
+}
+
+.fragment-text {
+    color: #aaa;
+    line-height: 1.5;
+}
+
+.drop-zone {
     margin-top: 25px;
+    border: 1px dashed #333;
+    padding: 15px;
+    min-height: 65px;
+    color: #555;
+    text-align: center;
+}
+
+.sequence {
+    margin-top: 20px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.slot {
+    border: 1px solid #333;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #777;
+}
+
+.slot.filled {
+    color: #ddd;
+    border-color: #666;
+}
+
+.error {
+    margin-top: 20px;
+    color: #777;
+    min-height: 20px;
+}
+
+/* SECOND LAYER */
+
+.hidden-letter {
+    color: #111;
+    background: #111;
+    cursor: default;
+}
+
+.hidden-letter:hover {
+    color: #aaa;
+}
+
+.recovery-input {
+    margin-top: 25px;
+    background: #050505;
+    border: 1px solid #444;
+    padding: 13px;
+    color: white;
+    font-family: "Courier New", monospace;
+    width: 220px;
+    outline: none;
+    text-transform: uppercase;
+}
+
+.archive-record {
+    border: 1px solid #292929;
+    padding: 25px;
+    line-height: 1.8;
+    margin-top: 25px;
+}
+
+.corrupted {
+    color: #555;
+}
+
+.small {
     font-size: 12px;
+    color: #555;
 }
 
 @keyframes flicker {
-
     0%, 19%, 21%, 63%, 64%, 100% {
         opacity: 1;
     }
@@ -111,9 +213,17 @@ button:hover {
     20%, 62% {
         opacity: 0.35;
     }
-
 }
 
+@media (max-width: 650px) {
+    .fragments {
+        grid-template-columns: 1fr;
+    }
+
+    .title {
+        font-size: 26px;
+    }
+}
 </style>
 </head>
 
@@ -121,138 +231,371 @@ button:hover {
 
 <div class="container">
 
-    <!-- INITIAL SCREEN -->
+<!-- START -->
 
-    <div id="start" class="screen active">
+<div id="start" class="screen active">
 
-        <div class="title">
-            ARCHIVE_001
-        </div>
+    <div class="title">ARCHIVE_001</div>
 
-        <div class="line">
-            SYSTEM STATUS:
-            <span class="value">CORRUPTED</span>
-        </div>
-
-        <div class="line">
-            DATABASE:
-            <span class="value">UNSTABLE</span>
-        </div>
-
-        <div class="line">
-            IDENTIFICATION:
-            <span class="value">UNKNOWN</span>
-        </div>
-
-        <div class="line">
-            CREATOR:
-            <span class="value">UNKNOWN</span>
-        </div>
-
-        <div class="protocol">
-            RECOVERY PROTOCOL AVAILABLE
-        </div>
-
-        <button onclick="connect()">
-            ACCESS ARCHIVE
-        </button>
-
+    <div class="line">
+        SYSTEM STATUS:
+        <span class="value">CORRUPTED</span>
     </div>
 
+    <div class="line">
+        DATABASE:
+        <span class="value">UNSTABLE</span>
+    </div>
 
-    <!-- ARCHIVE SCREEN -->
+    <div class="line">
+        IDENTIFICATION:
+        <span class="value">UNKNOWN</span>
+    </div>
 
-    <div id="archives" class="screen">
+    <div class="line">
+        CREATOR:
+        <span class="value">UNKNOWN</span>
+    </div>
 
-        <div class="title">
-            ARCHIVE SYSTEM
+    <div class="protocol">
+        RECOVERY PROTOCOL AVAILABLE
+    </div>
+
+    <button onclick="connect()">ACCESS ARCHIVE</button>
+
+</div>
+
+
+<!-- ARCHIVES -->
+
+<div id="archives" class="screen">
+
+    <div class="title">ARCHIVE SYSTEM</div>
+
+    <div class="line">
+        CONNECTION:
+        <span class="value">ESTABLISHED</span>
+    </div>
+
+    <div class="line">
+        FILES DETECTED:
+        <span class="value">5</span>
+    </div>
+
+    <div class="archive-list">
+
+        <div class="archive">
+            <span>ARCHIVE_01</span>
+            <span id="status1">[ LOCKED ]</span>
         </div>
 
-        <div class="line">
-            CONNECTION:
-            <span class="value">ESTABLISHED</span>
+        <div class="archive">
+            <span>ARCHIVE_02</span>
+            <span>[ LOCKED ]</span>
         </div>
 
-        <div class="line">
-            FILES DETECTED:
-            <span class="value">5</span>
+        <div class="archive">
+            <span>ARCHIVE_03</span>
+            <span>[ LOCKED ]</span>
         </div>
 
-        <div class="archive-list">
-
-            <div class="archive">
-                <span>ARCHIVE_01</span>
-                <span class="locked">[ LOCKED ]</span>
-            </div>
-
-            <div class="archive">
-                <span>ARCHIVE_02</span>
-                <span class="locked">[ LOCKED ]</span>
-            </div>
-
-            <div class="archive">
-                <span>ARCHIVE_03</span>
-                <span class="locked">[ LOCKED ]</span>
-            </div>
-
-            <div class="archive">
-                <span>ARCHIVE_04</span>
-                <span class="locked">[ LOCKED ]</span>
-            </div>
-
-            <div class="archive">
-                <span>ARCHIVE_05</span>
-                <span class="locked">[ LOCKED ]</span>
-            </div>
-
+        <div class="archive">
+            <span>ARCHIVE_04</span>
+            <span>[ LOCKED ]</span>
         </div>
 
-        <div class="protocol">
-            INITIAL RECOVERY REQUIRED.
-        </div>
-
-        <button onclick="beginPuzzle()">
-            BEGIN RECOVERY
-        </button>
-
-        <div class="warning">
-            WARNING: RECOVERY MAY ALTER EXISTING DATA.
+        <div class="archive">
+            <span>ARCHIVE_05</span>
+            <span>[ LOCKED ]</span>
         </div>
 
     </div>
 
+    <div class="protocol">
+        INITIAL RECOVERY REQUIRED.
+    </div>
 
-    <!-- PUZZLE SCREEN -->
+    <button onclick="beginPuzzle()">BEGIN RECOVERY</button>
 
-    <div id="puzzle" class="screen">
+</div>
 
-        <div class="title">
-            RECOVERY_01
-        </div>
 
-        <div class="line">
-            ARCHIVE_01:
-            <span class="value">LOCKED</span>
-        </div>
+<!-- PUZZLE -->
 
-        <div class="line">
-            A recovery key is required.
-        </div>
+<div id="puzzle" class="screen">
 
-        <div class="protocol">
-            PUZZLE DATA WILL BE LOADED HERE.
-        </div>
+    <div class="title">RECOVERY_01</div>
 
-        <button onclick="backToArchives()">
-            RETURN
-        </button>
+    <div class="instructions">
+
+        SIX FRAGMENTS WERE RECOVERED.<br>
+        THEIR ORIGINAL ORDER HAS BEEN LOST.<br><br>
+
+        Restore the original sequence.<br><br>
+
+        <span class="corrupted">
+        SYSTEM NOTE:<br>
+        When the sequence is restored,<br>
+        DO NOT READ THE FRAGMENTS.<br>
+        READ WHAT THEY CONTAIN.
+        </span>
 
     </div>
+
+    <div id="fragments" class="fragments">
+
+        <div class="fragment" draggable="true" data-id="A">
+            <div class="fragment-title">FRAGMENT A</div>
+            <div class="fragment-text">
+                A comes before B.
+            </div>
+        </div>
+
+        <div class="fragment" draggable="true" data-id="B">
+            <div class="fragment-title">FRAGMENT B</div>
+            <div class="fragment-text">
+                B comes before D.
+            </div>
+        </div>
+
+        <div class="fragment" draggable="true" data-id="C">
+            <div class="fragment-title">FRAGMENT C</div>
+            <div class="fragment-text">
+                C comes before A.
+            </div>
+        </div>
+
+        <div class="fragment" draggable="true" data-id="D">
+            <div class="fragment-title">FRAGMENT D</div>
+            <div class="fragment-text">
+                D comes before F.
+            </div>
+        </div>
+
+        <div class="fragment" draggable="true" data-id="E">
+            <div class="fragment-title">FRAGMENT E</div>
+            <div class="fragment-text">
+                There are exactly TWO fragments between E and F.
+            </div>
+        </div>
+
+        <div class="fragment" draggable="true" data-id="F">
+            <div class="fragment-title">FRAGMENT F</div>
+            <div class="fragment-text">
+                <span class="corrupted">[ DATA CORRUPTED ]</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="drop-zone" id="dropZone">
+        DRAG THE FRAGMENTS HERE IN THE CORRECT ORDER
+    </div>
+
+    <div class="sequence" id="sequence"></div>
+
+    <button onclick="checkSequence()">SUBMIT SEQUENCE</button>
+
+    <div class="error" id="error"></div>
+
+</div>
+
+
+<!-- SECOND LAYER -->
+
+<div id="second" class="screen">
+
+    <div class="title">SEQUENCE ACCEPTED</div>
+
+    <div class="instructions">
+
+        The sequence has been restored.
+
+        <br><br>
+
+        You were given an instruction.
+
+        <br><br>
+
+        <span class="corrupted">
+        DO NOT READ THE FRAGMENTS.<br>
+        READ WHAT THEY CONTAIN.
+        </span>
+
+        <br><br>
+
+        Something inside the fragments survived the corruption.
+
+    </div>
+
+    <div class="archive-record">
+
+        <div>
+            C —
+            <span class="hidden-letter">S</span>
+        </div>
+
+        <div>
+            A —
+            <span class="hidden-letter">E</span>
+        </div>
+
+        <div>
+            E —
+            <span class="hidden-letter">C</span>
+        </div>
+
+        <div>
+            B —
+            <span class="hidden-letter">R</span>
+        </div>
+
+        <div>
+            D —
+            <span class="hidden-letter">E</span>
+        </div>
+
+        <div>
+            F —
+            <span class="hidden-letter">T</span>
+        </div>
+
+    </div>
+
+    <div class="protocol">
+        RECOVERY KEY REQUIRED.
+    </div>
+
+    <input
+        id="keyInput"
+        class="recovery-input"
+        placeholder="ENTER KEY"
+        autocomplete="off"
+    >
+
+    <br>
+
+    <button onclick="checkKey()">RECOVER</button>
+
+    <div class="error" id="keyError"></div>
+
+</div>
+
+
+<!-- ARCHIVE 01 -->
+
+<div id="archive01" class="screen">
+
+    <div class="title">ARCHIVE_01</div>
+
+    <div class="line">
+        STATUS:
+        <span class="value">RECOVERED</span>
+    </div>
+
+    <div class="archive-record">
+
+        <div class="small">
+            RECOVERED BEHAVIORAL RECORD
+        </div>
+
+        <br>
+
+        The subject appears to deliberately
+        provoke another individual.
+
+        <br><br>
+
+        Observed behavior:
+
+        <br>
+
+        <strong>RAGEBAIT</strong>
+
+        <br><br>
+
+        Frequency:
+        ████████
+
+        <br><br>
+
+        Intent:
+        ENTERTAINMENT
+
+    </div>
+
+    <div class="protocol">
+        ARCHIVE_01 RECOVERY COMPLETE.
+    </div>
+
+    <button onclick="backToArchives()">
+        RETURN TO ARCHIVE
+    </button>
+
+</div>
 
 </div>
 
 
 <script>
+
+let dragged = null;
+let sequence = [];
+
+const fragments = document.querySelectorAll(".fragment");
+const dropZone = document.getElementById("dropZone");
+
+fragments.forEach(fragment => {
+
+    fragment.addEventListener("dragstart", () => {
+        dragged = fragment;
+        fragment.classList.add("dragging");
+    });
+
+    fragment.addEventListener("dragend", () => {
+        fragment.classList.remove("dragging");
+    });
+
+});
+
+dropZone.addEventListener("dragover", event => {
+    event.preventDefault();
+});
+
+dropZone.addEventListener("drop", event => {
+
+    event.preventDefault();
+
+    if (!dragged) return;
+
+    const id = dragged.dataset.id;
+
+    if (!sequence.includes(id)) {
+        sequence.push(id);
+        updateSequence();
+    }
+
+});
+
+function updateSequence() {
+
+    const container = document.getElementById("sequence");
+
+    container.innerHTML = "";
+
+    sequence.forEach((id, index) => {
+
+        const slot = document.createElement("div");
+
+        slot.className = "slot filled";
+
+        slot.innerText = id;
+
+        container.appendChild(slot);
+
+    });
+
+}
 
 function showScreen(id) {
 
@@ -261,8 +604,8 @@ function showScreen(id) {
     });
 
     document.getElementById(id).classList.add("active");
-}
 
+}
 
 function connect() {
 
@@ -270,13 +613,60 @@ function connect() {
 
 }
 
-
 function beginPuzzle() {
 
     showScreen("puzzle");
 
 }
 
+function checkSequence() {
+
+    const correct = ["C", "A", "E", "B", "D", "F"];
+
+    const error = document.getElementById("error");
+
+    if (sequence.join("") === correct.join("")) {
+
+        error.innerText = "";
+
+        showScreen("second");
+
+    } else {
+
+        error.innerText =
+        "SEQUENCE REJECTED. THE ARCHIVE REMAINS LOCKED.";
+
+    }
+
+}
+
+function checkKey() {
+
+    const input =
+        document.getElementById("keyInput").value
+        .trim()
+        .toUpperCase();
+
+    const error =
+        document.getElementById("keyError");
+
+    if (input === "SECRET") {
+
+        error.innerText = "";
+
+        document.getElementById("status1").innerText =
+        "[ UNLOCKED ]";
+
+        showScreen("archive01");
+
+    } else {
+
+        error.innerText =
+        "INVALID RECOVERY KEY.";
+
+    }
+
+}
 
 function backToArchives() {
 
