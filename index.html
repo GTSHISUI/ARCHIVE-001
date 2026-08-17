@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARCHIVE_001</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background: #050505;
+        color: #d8d8d8;
+        font-family: "Courier New", monospace;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 700px;
+        text-align: center;
+    }
+
+    .glitch {
+        font-size: 42px;
+        letter-spacing: 8px;
+        margin-bottom: 45px;
+        animation: flicker 4s infinite;
+    }
+
+    .line {
+        color: #777;
+        margin: 12px 0;
+        font-size: 14px;
+    }
+
+    .redacted {
+        color: #111;
+        background: #777;
+        padding: 0 8px;
+    }
+
+    .status {
+        margin-top: 35px;
+        color: #8b8b8b;
+        font-size: 12px;
+    }
+
+    button {
+        margin-top: 40px;
+        padding: 14px 35px;
+        background: transparent;
+        border: 1px solid #555;
+        color: #aaa;
+        font-family: "Courier New", monospace;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        border-color: #aaa;
+        color: white;
+        box-shadow: 0 0 15px rgba(255,255,255,0.08);
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    #message {
+        margin-top: 30px;
+        line-height: 1.8;
+        color: #999;
+    }
+
+    @keyframes flicker {
+        0%, 19%, 21%, 63%, 64%, 100% {
+            opacity: 1;
+        }
+        20%, 62% {
+            opacity: 0.35;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="glitch">ARCHIVE_001</div>
+
+    <div class="line">
+        SYSTEM STATUS:
+        <span class="redacted">████████</span>
+    </div>
+
+    <div class="line">
+        DATABASE: CORRUPTED
+    </div>
+
+    <div class="line">
+        IDENTIFICATION: <span class="redacted">UNKNOWN</span>
+    </div>
+
+    <div class="line">
+        CREATOR: <span class="redacted">UNKNOWN</span>
+    </div>
+
+    <div class="status">
+        RECOVERY PROTOCOL AVAILABLE
+    </div>
+
+    <button onclick="startArchive()">ACCESS ARCHIVE</button>
+
+    <div id="message" class="hidden">
+        CONNECTION ESTABLISHED.<br>
+        <br>
+        Something went wrong.<br>
+        <br>
+        <span style="color:#666;">There are 5 corrupted archives.</span>
+    </div>
+
+</div>
+
+<script>
+function startArchive() {
+    document.getElementById("message").classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
